@@ -88,6 +88,10 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
     }
   }
 
+  function escapeText(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
   function injectCalendar() {
     if (document.getElementById("nitj-att-calendar")) return true;
 
@@ -162,6 +166,7 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
       for (let d = 1; d <= daysInMonth; d++) {
         const cls = daysMap[d];
         let cellClass = "nitj-cal-day";
+        let status = "";
         let dot = "";
         let tooltip = "";
         let streakTitle = "";
@@ -174,6 +179,7 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           const total = cls.length;
           const pCount = cls.filter((c) => c.status === "P").length;
           const ratio = pCount / total;
+          status = ratio === 1 ? "P" : cls.every((c) => c.status === "A") ? "A" : "M";
 
           // Intensity shading: GitHub contribution graph style
           if (ratio === 1) {
@@ -202,14 +208,16 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
             .map(
               (c) => `
             <span class="nitj-tt-row">
-              <span class="nitj-tt-topic ${c.status === "P" ? "nitj-tt-p" : c.status === "A" ? "nitj-tt-a" : ""}">${c.topic || c.type}</span>
+              <span class="nitj-tt-topic ${c.status === "P" ? "nitj-tt-p" : c.status === "A" ? "nitj-tt-a" : ""}">${escapeText(c.topic || c.type)}</span>
             </span>`,
             )
             .join("");
           tooltip = `<div class="nitj-tooltip">${summaryRow}${rows}</div>`;
         }
 
-        html += `<div class="${cellClass}"${streakTitle}>${d}${dot}${tooltip}</div>`;
+        const statusMark = status ? `<span class="nitj-cal-status">${status}</span>` : "";
+        const focusable = cls ? ' tabindex="0"' : "";
+        html += `<div class="${cellClass}"${focusable}${streakTitle}>${d}${statusMark}${dot}${tooltip}</div>`;
       }
 
       html += `</div></div>`;
@@ -222,9 +230,9 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
       style.id = "nitj-cal-styles";
       style.textContent = `
         #nitj-att-calendar {
-          background: var(--bg-panel, #111E30);
-          color: var(--text-primary, #E2EAF4);
-          border: 1px solid var(--border, #1F3352);
+          background: var(--nitj-surface);
+          color: var(--nitj-ink);
+          border: 1px solid var(--nitj-line);
           border-radius: 10px;
           padding: 16px;
           margin: 16px 0;
@@ -233,32 +241,32 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
         .nitj-cal-header {
           display: flex; justify-content: space-between; align-items: center;
           font-size: 15px; font-weight: bold; margin-bottom: 10px;
-          color: var(--text-primary, #E2EAF4);
+          color: var(--nitj-ink);
         }
         .nitj-cal-toolbar {
-          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
           margin-bottom: 10px;
         }
         .nitj-term-label {
           font-size: 12px; font-weight: normal;
-          color: var(--text-secondary, #94A8C0); margin-left: 10px;
+          color: var(--nitj-secondary); margin-left: 10px;
         }
         .nitj-pct { font-size: 18px; font-weight: bold; }
-        .nitj-pct-ok   { color: var(--success, #10B981); }
-        .nitj-pct-warn { color: var(--warning, #F59E0B); }
+        .nitj-pct-ok   { color: var(--nitj-success); }
+        .nitj-pct-warn { color: var(--nitj-warning); }
         .nitj-view-toggle {
-          border: 1px solid var(--border-strong, #2A4570);
-          background: var(--bg-raised, #162436);
-          color: var(--text-primary, #E2EAF4);
+          border: 1px solid var(--nitj-control);
+          background: var(--nitj-raised);
+          color: var(--nitj-ink);
           border-radius: 999px; padding: 6px 12px; font-size: 12px;
           cursor: pointer; font-family: inherit;
         }
-        .nitj-view-toggle:hover { background: var(--bg-hover, #1C2E44); }
+        .nitj-view-toggle:hover { background: var(--nitj-hover); }
         .nitj-cal-stats {
           display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
-          font-size: 12px; color: var(--text-secondary, #94A8C0); margin-bottom: 14px;
+          font-size: 12px; color: var(--nitj-secondary); margin-bottom: 14px;
         }
-        .nitj-cal-stats b { color: var(--text-primary, #E2EAF4); }
+        .nitj-cal-stats b { color: var(--nitj-ink); }
         .nitj-legend-scale {
           display: flex; align-items: center; gap: 4px;
           margin-left: auto; font-size: 11px;
@@ -269,9 +277,9 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
         .nitj-topic-cloud {
           margin-bottom: 16px;
           padding: 0 12px;
-          border: 1px solid var(--border, #1F3352);
+          border: 1px solid var(--nitj-line);
           border-radius: 8px;
-          background: var(--bg-raised, #162436);
+          background: var(--nitj-raised);
         }
         .nitj-topic-cloud summary {
           padding: 10px 0;
@@ -280,12 +288,12 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           font-weight: 600;
         }
         .nitj-topic-cloud summary:focus-visible {
-          outline: 2px solid var(--accent-blue, #3B82F6);
+          outline: 2px solid var(--nitj-focus);
           outline-offset: 3px;
         }
         .nitj-topic-cloud p {
           margin: 0 0 10px;
-          color: var(--text-secondary, #94A8C0);
+          color: var(--nitj-secondary);
           font-size: 13px;
         }
         .nitj-topic-cloud ul {
@@ -308,13 +316,13 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           font-weight: 600;
         }
         .nitj-topic-cloud li:nth-child(3n + 1) {
-          color: color-mix(in srgb, var(--text-primary, #E2EAF4) 58%, var(--accent-blue, #3B82F6));
+          color: color-mix(in srgb, var(--nitj-ink) 58%, var(--nitj-blue));
         }
         .nitj-topic-cloud li:nth-child(3n + 2) {
-          color: color-mix(in srgb, var(--text-primary, #E2EAF4) 58%, #45B8CB);
+          color: color-mix(in srgb, var(--nitj-ink) 58%, #45B8CB);
         }
         .nitj-topic-cloud li span {
-          color: var(--text-secondary, #94A8C0);
+          color: var(--nitj-secondary);
           font-size: 12px;
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
@@ -337,25 +345,25 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
         }
         .nitj-cal-months {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
           gap: 16px;
         }
         .nitj-cal-month {
-          background: var(--bg-raised, #162436);
-          border: 1px solid var(--border, #1F3352);
+          background: var(--nitj-raised);
+          border: 1px solid var(--nitj-line);
           border-radius: 8px; padding: 10px;
         }
         .nitj-cal-month-title {
-          font-size: 13px; font-weight: bold; color: var(--accent-blue, #3B82F6);
+          font-size: 13px; font-weight: bold; color: var(--nitj-blue);
           text-align: center; margin-bottom: 8px;
         }
         .nitj-cal-dow-row {
           display: grid; grid-template-columns: repeat(7, 1fr);
-          font-size: 10px; color: var(--text-muted, #5A7A99);
+          font-size: 10px; color: var(--nitj-secondary);
           text-align: center; margin-bottom: 4px;
         }
         .nitj-cal-grid {
-          display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+          display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
         }
         .nitj-cal-day, .nitj-cal-empty {
           height: 26px; border-radius: 4px;
@@ -363,59 +371,77 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           font-size: 11px; position: relative; overflow: visible;
         }
         .nitj-cal-day {
-          color: var(--text-secondary, #94A8C0);
-          background: var(--bg-input, #0F1E30);
+          color: var(--nitj-secondary);
+          background: var(--nitj-input);
           transition: transform 0.1s ease;
         }
         .nitj-cal-day:hover {
           z-index: 10;
         }
-        .nitj-heat-p4 { background: rgba(16,185,129,0.45) !important; border: 1px solid rgba(16,185,129,0.55) !important; color: #ECFDF5 !important; font-weight: bold; }
-        .nitj-heat-p3 { background: rgba(16,185,129,0.22) !important; border: 1px solid rgba(16,185,129,0.32) !important; color: #A7F3D0 !important; font-weight: bold; }
-        .nitj-heat-mid { background: rgba(245,158,11,0.24) !important; border: 1px solid rgba(245,158,11,0.38) !important; color: #FDE68A !important; font-weight: bold; }
-        .nitj-heat-a3 { background: rgba(239,68,68,0.22)  !important; border: 1px solid rgba(239,68,68,0.32)  !important; color: #FECACA !important; font-weight: bold; }
-        .nitj-heat-a4 { background: rgba(239,68,68,0.45)  !important; border: 1px solid rgba(239,68,68,0.55)  !important; color: #FEE2E2 !important; font-weight: bold; }
+        .nitj-heat-p4 { --nitj-heat-tone: var(--nitj-success); --nitj-heat-strength: 32%; }
+        .nitj-heat-p3 { --nitj-heat-tone: var(--nitj-success); --nitj-heat-strength: 18%; }
+        .nitj-heat-mid { --nitj-heat-tone: var(--nitj-warning); --nitj-heat-strength: 22%; }
+        .nitj-heat-a3 { --nitj-heat-tone: var(--nitj-danger); --nitj-heat-strength: 18%; }
+        .nitj-heat-a4 { --nitj-heat-tone: var(--nitj-danger); --nitj-heat-strength: 32%; }
+        :is(.nitj-heat-p4, .nitj-heat-p3, .nitj-heat-mid, .nitj-heat-a3, .nitj-heat-a4) {
+          background: color-mix(in srgb, var(--nitj-heat-tone) var(--nitj-heat-strength), var(--nitj-input));
+          border: 1px solid color-mix(in srgb, var(--nitj-heat-tone) 48%, var(--nitj-input));
+          color: var(--nitj-ink); font-weight: bold;
+        }
         .nitj-cal-day.nitj-longest-streak { border-color: #D4AF37 !important; }
-        .nitj-p     { background: rgba(16,185,129,0.45) !important; color: #ECFDF5 !important; font-weight: bold; }
-        .nitj-a     { background: rgba(239,68,68,0.45)  !important; color: #FEE2E2 !important; font-weight: bold; }
-        .nitj-mixed { background: rgba(245,158,11,0.24) !important; color: #FDE68A !important; font-weight: bold; }
+        .nitj-cal-status { font-size: 9px; margin-inline-start: 2px; }
         .nitj-multi {
-          position: absolute; top: 1px; right: 2px;
-          font-size: 8px; opacity: 0.75; line-height: 1;
+          position: absolute; top: 0; right: 2px;
+          font-size: 8px;
         }
 
         /* ── Tooltip ─────────────────────────────────────────── */
         .nitj-tooltip {
           display: none;
           position: absolute;
-          bottom: calc(100% + 6px);
+          bottom: 100%;
           left: 50%;
           transform: translateX(-50%);
-background: #0d1b2a;
-          border: 1px solid #2A4570;
+          background: var(--nitj-tooltip);
+          border: 1px solid var(--nitj-tooltip-border);
           border-radius: 6px;
           padding: 7px 10px;
           min-width: 150px;
           max-width: 220px;
           z-index: 9999;
-          pointer-events: none;
-          box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+          box-shadow: var(--nitj-tooltip-shadow);
           flex-direction: column;
           gap: 5px;
         }
-        .nitj-cal-day:hover .nitj-tooltip { display: flex; }
-        .nitj-tt-summary {
-          font-size: 11px; font-weight: 600; color: #E2EAF4;
-          padding-bottom: 4px; border-bottom: 1px solid #1F3352; margin-bottom: 3px;
+        .nitj-cal-day:not([data-nitj-tooltip-dismissed]):is(:hover, :focus) .nitj-tooltip { display: flex; }
+        .nitj-cal-day:focus-visible {
+          z-index: 1;
+          outline: 2px solid var(--nitj-focus);
+          outline-offset: 1px;
+        }
+        .nitj-cal-day:nth-child(7n + 1) .nitj-tooltip,
+        .nitj-cal-day:nth-child(7n + 2) .nitj-tooltip {
+          left: 0;
+          transform: none;
+        }
+        .nitj-cal-day:nth-child(7n) .nitj-tooltip,
+        .nitj-cal-day:nth-child(7n + 6) .nitj-tooltip {
+          left: auto;
+          right: 0;
+          transform: none;
         }
         .nitj-tt-row { display: flex; flex-direction: column; gap: 2px; }
-        .nitj-tt-row + .nitj-tt-row { border-top: 1px solid #1F3352; padding-top: 5px; }
-        .nitj-tt-topic { font-size: 11px; color: #E2EAF4; line-height: 1.4; }
-        .nitj-tt-topic.nitj-tt-p { color: var(--success, #10B981) !important; font-weight: 500; }
-        .nitj-tt-topic.nitj-tt-a { color: var(--danger, #EF4444) !important; font-weight: 500; }
+        .nitj-tt-row + .nitj-tt-row { border-top: 1px solid var(--nitj-line); padding-top: 5px; }
+        .nitj-tt-topic { font-size: 11px; color: var(--nitj-ink); line-height: 1.4; overflow-wrap: anywhere; }
+        .nitj-tt-summary {
+          font-size: 11px; font-weight: 600; color: var(--nitj-ink);
+          padding-bottom: 4px; border-bottom: 1px solid var(--nitj-line); margin-bottom: 3px;
+        }
+        .nitj-tt-topic.nitj-tt-p { color: var(--nitj-success) !important; font-weight: 500; }
+        .nitj-tt-topic.nitj-tt-a { color: var(--nitj-danger) !important; font-weight: 500; }
 
         #nitj-view-controls { margin: 16px 0 10px; }
-        #nitj-view-controls, #nitj-att-calendar { color: var(--text-primary, #E2EAF4); }
+        #nitj-view-controls, #nitj-att-calendar { color: var(--nitj-ink); }
 
         .nitj-streaks {
           display: grid;
@@ -425,20 +451,20 @@ background: #0d1b2a;
           margin: 0;
         }
         .nitj-streak {
-          --nitj-streak-tone: var(--success, #087751);
+          --nitj-streak-tone: var(--nitj-success);
           position: relative;
           min-width: 0;
           padding: 10px 12px 10px 50px;
-          border: 1px solid var(--border, #d6e1ec);
+          border: 1px solid var(--nitj-line);
           border-radius: 10px;
-          background: var(--bg-raised, #f8fafc);
-          color: var(--text-primary, #182b43);
+          background: var(--nitj-card);
+          color: var(--nitj-ink);
           overflow-wrap: anywhere;
         }
-        .nitj-streak--longest { --nitj-streak-tone: var(--accent-blue, #245fa5); }
-        .nitj-streak--empty { --nitj-streak-tone: var(--text-secondary, #4c6178); }
+        .nitj-streak--longest { --nitj-streak-tone: var(--nitj-blue); }
+        .nitj-streak--empty { --nitj-streak-tone: var(--nitj-secondary); }
         .nitj-streak dt {
-          color: var(--text-secondary, #4c6178);
+          color: var(--nitj-secondary);
           font-size: 12px;
           font-weight: 600;
         }
@@ -450,7 +476,7 @@ background: #0d1b2a;
           line-height: 1.2;
         }
         .nitj-streak--empty dd {
-          color: var(--text-secondary, #4c6178);
+          color: var(--nitj-secondary);
           font-size: 14px;
         }
         .nitj-streak-icon {
@@ -521,7 +547,7 @@ background: #0d1b2a;
           <div class="nitj-cal-toolbar">
             <div class="nitj-cal-header">
               <span class="nitj-pct ${pct >= 75 ? "nitj-pct-ok" : "nitj-pct-warn"}">${pct}%</span>
-              <span class="nitj-term-label">${semesterInfo.label}</span>
+              <span class="nitj-term-label">${escapeText(semesterInfo.label)}</span>
             </div>
             <button id="nitj-view-toggle" type="button" class="nitj-view-toggle" aria-pressed="true">
               Normal view
@@ -546,6 +572,7 @@ background: #0d1b2a;
               <span class="nitj-scale-box nitj-heat-p4" title="100% attended"></span>
               <span>100%</span>
             </div>
+            <span>P Present · A Absent · M Mixed or unmarked</span>
           </div>
           <details class="nitj-topic-cloud">
             <summary>Topic word cloud</summary>
@@ -560,6 +587,20 @@ background: #0d1b2a;
 
     anchor.insertAdjacentHTML("afterend", shellHTML);
     fillTopicCloud(document.querySelector("#nitj-att-calendar .nitj-topic-cloud"), classDays.flat());
+
+    const calendar = document.getElementById("nitj-att-calendar");
+    const resetTooltip = (event) => {
+      const day = event.target.closest("[data-nitj-tooltip-dismissed]");
+      if (day && !day.contains(event.relatedTarget)) delete day.dataset.nitjTooltipDismissed;
+    };
+    calendar.addEventListener("pointerout", resetTooltip);
+    calendar.addEventListener("focusout", resetTooltip);
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      for (const day of calendar.querySelectorAll(".nitj-cal-day[tabindex]:is(:focus, :hover)")) {
+        day.dataset.nitjTooltipDismissed = "";
+      }
+    });
 
     const toggle = document.getElementById("nitj-view-toggle");
     if (toggle && !toggle.dataset.bound) {

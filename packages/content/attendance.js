@@ -289,6 +289,7 @@ import attendanceCss from "./attendance.css?inline";
       const th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
+      if (label === "Attendance Deficit") th.className = "nitj-deficit";
       th.style.fontFamily = "Verdana";
       th.style.fontSize = "11px";
       th.style.textAlign = "center";
@@ -337,13 +338,8 @@ import attendanceCss from "./attendance.css?inline";
         }
       }
       const td = document.createElement("td");
-      td.setAttribute("align", "center");
-      td.style.color = "#000000";
-      td.style.fontFamily = "Verdana";
-      td.style.fontSize = "12px";
-      td.style.verticalAlign = "middle";
+      td.className = "nitj-deficit";
       const badge = document.createElement("span");
-      badge.style.fontSize = "12px";
       deficitBadges.push({ badge, attended, delivered, wholeCounts });
       td.appendChild(badge);
       row.insertBefore(td, detailCell);

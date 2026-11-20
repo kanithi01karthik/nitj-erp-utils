@@ -31,7 +31,7 @@
 
 ## What It Does
 
-**NITJ ERP Utils** is a lightweight browser extension that layers useful functionality on top of the NITJ ERP: making attendance trends easy to spot, polishing the interface with dark mode, and doing the what-if math students shouldn't have to do.
+**NITJ ERP Utils** is a lightweight browser extension that layers useful functionality on top of the NITJ ERP: making attendance trends easy to spot, polishing the interface with light and dark themes, and doing the what-if math students shouldn't have to do.
 
 <br />
 
@@ -39,7 +39,7 @@
 
 |     | Feature                           | Description                                                                                           |
 | --- | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 🌙   | **Dark Mode**                     | Dark theme for comfortable night-time browsing                                                        |
+| 🌙  | **Light and Dark Themes**         | Choose System, Light, or Dark from the Theme selector in the ERP navigation or login card              |
 | 📊   | **Attendance Dashboard**          | See overall attendance in a 10×10 waffle chart and compare subjects in a collapsible box plot summary |
 | 🎯   | **What-If Planner**               | Pick 72%, 75%, or a custom target and see how attending or missing classes changes your percentage    |
 | 🧮   | **Attendance Deficit Calculator** | Instantly see how many classes you need to attend (or can skip) at your selected target               |
@@ -50,9 +50,15 @@
 | ⚡   | **Lightweight & Fast**            | Attendance tools run in your browser with data already in the ERP                                     |
 | 🦊   | **Cross-Browser**                 | Works on Chrome, Brave, Opera, Firefox, and Zen                                                       |
 
+**System** is the default and follows your device or browser as it changes. Your selection is saved locally in your browser and applies across ERP pages.
+
 <br />
 
 ## Preview
+
+> Light theme on an attendance report with sample data.
+
+![Light Mode Preview](./assets/light-mode-preview.png)
 
 > Dark mode support across the ERP interface.
 
