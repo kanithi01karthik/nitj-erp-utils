@@ -166,7 +166,6 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
       for (let d = 1; d <= daysInMonth; d++) {
         const cls = daysMap[d];
         let cellClass = "nitj-cal-day";
-        let status = "";
         let dot = "";
         let tooltip = "";
         let streakTitle = "";
@@ -179,7 +178,6 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           const total = cls.length;
           const pCount = cls.filter((c) => c.status === "P").length;
           const ratio = pCount / total;
-          status = ratio === 1 ? "P" : cls.every((c) => c.status === "A") ? "A" : "M";
 
           // Intensity shading: GitHub contribution graph style
           if (ratio === 1) {
@@ -215,9 +213,8 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           tooltip = `<div class="nitj-tooltip">${summaryRow}${rows}</div>`;
         }
 
-        const statusMark = status ? `<span class="nitj-cal-status">${status}</span>` : "";
         const focusable = cls ? ' tabindex="0"' : "";
-        html += `<div class="${cellClass}"${focusable}${streakTitle}>${d}${statusMark}${dot}${tooltip}</div>`;
+        html += `<div class="${cellClass}"${focusable}${streakTitle}>${d}${dot}${tooltip}</div>`;
       }
 
       html += `</div></div>`;
@@ -389,7 +386,6 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
           color: var(--nitj-ink); font-weight: bold;
         }
         .nitj-cal-day.nitj-longest-streak { border-color: #D4AF37 !important; }
-        .nitj-cal-status { font-size: 9px; margin-inline-start: 2px; }
         .nitj-multi {
           position: absolute; top: 0; right: 2px;
           font-size: 8px;
@@ -572,7 +568,6 @@ import { countTopicWords } from "../core/attendance-topics.mjs";
               <span class="nitj-scale-box nitj-heat-p4" title="100% attended"></span>
               <span>100%</span>
             </div>
-            <span>P Present · A Absent · M Mixed or unmarked</span>
           </div>
           <details class="nitj-topic-cloud">
             <summary>Topic word cloud</summary>
